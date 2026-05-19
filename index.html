@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Comeback Callback — Trivia</title>
+<meta name="description" content="Think you know The Comeback? Three seasons of Valerie Cherish trivia. Prove it.">
+<meta property="og:title" content="The Comeback Callback">
+<meta property="og:description" content="Three seasons of Valerie Cherish trivia. Prove it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blush:#f2c4ce; --deep-blush:#e8839a; --gold:#c9a84c;
+    --gold-light:#f0d080; --cream:#fdf6ee; --velvet:#5c1f3b;
+    --velvet-dark:#3a1025; --white:#fffdf8;
+    --correct:#6abf5e; --wrong:#dd4455;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background-color:var(--velvet-dark);
+    background-image:
+      radial-gradient(ellipse at 20% 0%,rgba(192,100,130,.18) 0%,transparent 55%),
+      radial-gradient(ellipse at 80% 100%,rgba(201,168,76,.12) 0%,transparent 55%),
+      repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px);
+    font-family:'Cormorant Garamond',serif;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:28px 16px 80px;
+    color:var(--cream);
+  }
+  .header{text-align:center;margin-bottom:24px;animation:fadeDown .9s ease both;}
+  .show-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(42px,9vw,80px);
+    letter-spacing:.12em;color:var(--gold-light);
+    text-shadow:0 0 40px rgba(201,168,76,.45),3px 3px 0 var(--velvet);
+    line-height:.95;
+  }
+  .show-subtitle{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:clamp(11px,2vw,15px);color:var(--blush);
+    letter-spacing:.22em;text-transform:uppercase;margin-top:7px;opacity:.85;
+  }
+  .gold-rule{width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:12px auto 0;}
+
+  .scoreboard{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;animation:fadeDown .9s .1s ease both;}
+  .score-pill{
+    background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.3);
+    border-radius:40px;padding:6px 18px;text-align:center;backdrop-filter:blur(4px);
+  }
+  .score-label{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;}
+  .score-num{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--white);line-height:1;}
+
+  .progress-wrap{width:100%;max-width:640px;margin-bottom:18px;animation:fadeDown .9s .15s ease both;}
+  .progress-label{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.3em;color:var(--gold);margin-bottom:5px;}
+  .progress-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--deep-blush),var(--gold));border-radius:2px;transition:width .5s ease;}
+
+  .card{
+    width:100%;max-width:640px;
+    background:linear-gradient(160deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.03) 100%);
+    border:1px solid rgba(201,168,76,.22);border-radius:4px;
+    padding:34px 36px 28px;position:relative;
+    animation:fadeUp .5s ease both;backdrop-filter:blur(6px);
+  }
+  .card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--deep-blush),var(--gold-light),var(--deep-blush));
+  }
+  .category-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .season-badge{
+    font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.3em;color:var(--gold);
+    border:1px solid rgba(201,168,76,.35);border-radius:2px;padding:3px 10px;
+  }
+  .cat-badge{
+    font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.2em;
+    color:var(--blush);border:1px solid rgba(242,196,206,.25);border-radius:2px;padding:3px 10px;
+  }
+  .question-text{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(17px,3vw,22px);line-height:1.55;
+    color:var(--white);margin-bottom:28px;
+  }
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .choice-btn{
+    background:rgba(255,255,255,.05);border:1px solid rgba(242,196,206,.2);
+    border-radius:3px;padding:14px 14px;cursor:pointer;text-align:left;
+    transition:all .18s ease;position:relative;overflow:hidden;
+    font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--cream);line-height:1.35;
+  }
+  .choice-btn::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(201,168,76,.08) 0%,transparent 70%);
+    opacity:0;transition:opacity .18s;
+  }
+  .choice-btn:hover:not(:disabled)::after{opacity:1;}
+  .choice-btn:hover:not(:disabled){border-color:rgba(201,168,76,.55);transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,.3);}
+  .choice-btn:disabled{cursor:default;}
+  .choice-letter{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.2em;color:var(--gold);display:block;margin-bottom:3px;}
+  .choice-btn.correct{background:rgba(106,191,94,.18);border-color:var(--correct);animation:correctPulse .4s ease;}
+  .choice-btn.wrong{background:rgba(221,68,85,.15);border-color:var(--wrong);}
+  .choice-btn.reveal{background:rgba(106,191,94,.1);border-color:rgba(106,191,94,.5);}
+
+  .feedback{
+    margin-top:22px;padding:16px 20px;border-radius:3px;
+    text-align:center;display:none;animation:fadeUp .35s ease both;
+  }
+  .feedback.correct{display:block;background:rgba(106,191,94,.12);border:1px solid rgba(106,191,94,.3);}
+  .feedback.wrong{display:block;background:rgba(221,68,85,.1);border:1px solid rgba(221,68,85,.3);}
+  .feedback-headline{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.15em;margin-bottom:6px;}
+  .feedback.correct .feedback-headline{color:#8de07d;}
+  .feedback.wrong .feedback-headline{color:#e07d7d;}
+  .feedback-detail{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:0;}
+
+  .watch-link{
+    display:inline-flex;align-items:center;gap:7px;
+    margin-top:13px;
+    font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.2em;
+    color:var(--gold-light);text-decoration:none;
+    border:1px solid rgba(240,208,128,.3);border-radius:2px;
+    padding:7px 14px;transition:all .18s;
+  }
+  .watch-link:hover{background:rgba(240,208,128,.1);border-color:rgba(240,208,128,.6);}
+
+  .next-btn{
+    display:none;margin:20px auto 0;
+    background:linear-gradient(135deg,var(--deep-blush) 0%,var(--gold) 100%);
+    border:none;border-radius:2px;padding:13px 42px;
+    font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.25em;
+    color:var(--velvet-dark);cursor:pointer;transition:all .2s;
+    box-shadow:0 4px 20px rgba(0,0,0,.4);
+  }
+  .next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.5);}
+  .next-btn.visible{display:block;}
+
+  .end-screen{display:none;width:100%;max-width:640px;text-align:center;animation:fadeUp .7s ease both;}
+  .end-screen.visible{display:block;}
+  .final-wrap{
+    background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid rgba(201,168,76,.3);border-radius:4px;
+    padding:50px 40px;position:relative;overflow:hidden;
+  }
+  .final-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--deep-blush),var(--gold-light),var(--deep-blush));}
+  .final-valerie{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(22px,4vw,36px);color:var(--gold-light);margin-bottom:8px;}
+  .final-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--blush);margin-bottom:30px;opacity:.8;}
+  .final-number{font-family:'Bebas Neue',sans-serif;font-size:clamp(68px,15vw,110px);color:var(--gold);line-height:1;text-shadow:0 0 60px rgba(201,168,76,.4);}
+  .final-denom{font-family:'Cormorant Garamond',serif;font-size:18px;color:rgba(255,255,255,.4);margin-bottom:22px;}
+  .final-verdict{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(15px,2.5vw,20px);color:var(--white);margin-bottom:34px;line-height:1.5;}
+  .play-again-btn{
+    background:linear-gradient(135deg,var(--deep-blush),var(--gold));border:none;border-radius:2px;
+    padding:15px 50px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.3em;
+    color:var(--velvet-dark);cursor:pointer;transition:all .2s;box-shadow:0 4px 24px rgba(0,0,0,.4);
+  }
+  .play-again-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,0,0,.5);}
+
+  .stars{position:fixed;pointer-events:none;top:0;left:0;width:100%;height:100%;z-index:999;overflow:hidden;}
+  .star-particle{position:absolute;border-radius:50%;animation:starFall 1s ease forwards;}
+
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes correctPulse{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+  @keyframes starFall{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(130px) scale(0)}}
+
+  @media(max-width:500px){
+    .card{padding:24px 18px 20px;}
+    .choices{grid-template-columns:1fr;}
+    .scoreboard{gap:10px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<header class="header">
+  <div class="show-title">The Comeback Callback</div>
+  <div class="show-subtitle">All Three Seasons · Full Trivia</div>
+  <div class="gold-rule"></div>
+</header>
+
+<div class="scoreboard">
+  <div class="score-pill"><div class="score-label">Score</div><div class="score-num" id="scoreDisplay">0</div></div>
+  <div class="score-pill"><div class="score-label">Streak</div><div class="score-num" id="streakDisplay">0</div></div>
+  <div class="score-pill"><div class="score-label">Question</div><div class="score-num" id="questionDisplay">1 / 20</div></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">Progress</div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="card" id="gameCard">
+  <div class="category-row">
+    <span class="season-badge" id="seasonBadge">Season 1</span>
+    <span class="cat-badge" id="catBadge">General</span>
+  </div>
+  <p class="question-text" id="questionText"></p>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="feedback">
+    <div class="feedback-headline" id="feedbackHeadline"></div>
+    <div class="feedback-detail" id="feedbackDetail"></div>
+    <div id="watchLinkWrap"></div>
+  </div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<div class="end-screen" id="endScreen">
+  <div class="final-wrap">
+    <p class="final-valerie" id="finalValerie"></p>
+    <p class="final-tagline">— Valerie Cherish, probably</p>
+    <div class="final-number" id="finalNumber">0</div>
+    <div class="final-denom" id="finalDenom">out of 20 correct</div>
+    <p class="final-verdict" id="finalVerdict"></p>
+    <button class="play-again-btn" onclick="restartGame()">Play Again, Please</button>
+  </div>
+</div>
+
+<script>
+const TRIVIA = [
+
+  // ── SEASON 1 ──
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"What is the name of the hit 1990s sitcom that made Valerie Cherish famous before the series begins?",
+    choices:["I'm It!","She's Got It!","It Girl","That's My Girl!"],
+    answer:"I'm It!",
+    explanation:"I'm It! ran from 1989 to 1993 and earned Valerie her 'It Girl' nickname — plus the People's Choice Award she keeps on the It-wall.",
+    yt:null },
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"What is Valerie's character name on the sitcom Room and Bored?",
+    choices:["Aunt Sassy","Aunt Patty","Aunt Kathy","Aunt Vicky"],
+    answer:"Aunt Sassy",
+    explanation:"Valerie is cast as Aunt Sassy — the older, unglamorous foil to her beautiful young niece and three roommates. Exactly the part she didn't want.",
+    yt:null },
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"Room and Bored is a sitcom about four hip singles living where?",
+    choices:["A condo","A beach house","A loft","A hotel"],
+    answer:"A condo",
+    explanation:"The pilot pitch is for a show about four hip singles living in a condo — a blatant Three's Company retread that Paulie G treats as high art.",
+    yt:null },
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"Which two real actresses were in the Room and Bored waiting room alongside Valerie in the pilot episode?",
+    choices:["Marilu Henner & Kim Fields","Fran Drescher & Lisa Vanderpump","Jane Kaczmarek & Chelsea Handler","Marilu Henner & Fran Drescher"],
+    answer:"Marilu Henner & Kim Fields",
+    explanation:"Spotting Marilu Henner and Kim Fields in the waiting room is a perfect comic gut-punch for Valerie — a precise reminder of exactly where she ranks.",
+    yt:{ label:"Watch: Well, I Got It! (S1 Clip)", url:"https://www.youtube.com/watch?v=m8yyrQUZycM" } },
+
+  { season:1, cat:"Valerie's World",
+    q:"What household award does Valerie proudly display on her 'It-wall' in the home office?",
+    choices:["A People's Choice Award","An Emmy Award","A Golden Globe","A SAG Award"],
+    answer:"A People's Choice Award",
+    explanation:"'It means a lot to me because it's from the people.' The People's Choice Award for I'm It! is Valerie's most cherished trophy.",
+    yt:null },
+
+  { season:1, cat:"Valerie's World",
+    q:"During Valerie's famous Tonight Show appearance, what did a monkey do to her live on air?",
+    choices:["It defecated on her head","It bit her hand","It stole her wig","It knocked her off the couch"],
+    answer:"It defecated on her head",
+    explanation:"A monkey got on Valerie's head and defecated on her live on Jay Leno. She still calls it 'a real water cooler moment' and 'a classic.'",
+    yt:null },
+
+  { season:1, cat:"Valerie's World",
+    q:"What is the name of Valerie and Mark's housekeeper, famous for staring silently into the documentary cameras?",
+    choices:["Esperanza","Consuela","Rosa","Maria"],
+    answer:"Esperanza",
+    explanation:"Esperanza's primary mode of communication with the documentary crew is a long, deeply suspicious stare directly into the lens.",
+    yt:null },
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"Who is the head writer and showrunner of Room and Bored — and Valerie's main antagonist in Season 1?",
+    choices:["Paulie G","Seth","Tom Peterman","Billy"],
+    answer:"Paulie G",
+    explanation:"Paulie G (Lance Barber) is Room and Bored's showrunner and the primary source of Valerie's professional misery across Season 1.",
+    yt:null },
+
+  { season:1, cat:"Valerie's World",
+    q:"Valerie performs what iconic song in Season 1, Episode 12 — in one of the series' most beloved scenes?",
+    choices:["I Will Survive","I'm Every Woman","Don't Stop Believin'","Total Eclipse of the Heart"],
+    answer:"I Will Survive",
+    explanation:"Valerie's heartfelt, fully committed performance of 'I Will Survive' became one of Season 1's most iconic and celebrated moments.",
+    yt:{ label:"Watch: I Will Survive", url:"https://www.youtube.com/watch?v=ZKnf1CKxKuk" } },
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"Juna Millken — Valerie's young, effortlessly famous co-star on Room and Bored — is played by which actress?",
+    choices:["Malin Åkerman","Blake Lively","Anna Faris","Busy Philipps"],
+    answer:"Malin Åkerman",
+    explanation:"Malin Åkerman plays Juna, whose skyrocketing fame is a constant source of barely concealed anguish for Valerie.",
+    yt:null },
+
+  { season:1, cat:"The Shows Within the Show",
+    q:"In Season 1, what does the network do to Room and Bored in a desperate attempt to boost ratings?",
+    choices:["Retool it with two new cast members","Cancel it after one episode","Replace Valerie with a younger actress","Give it a darker, edgier tone"],
+    answer:"Retool it with two new cast members",
+    explanation:"At the network's insistence, Room and Bored gets a 'retooling' — jamming in two new characters that pushes Aunt Sassy even further into the background.",
+    yt:null },
+
+  // ── SEASON 2 ──
+
+  { season:2, cat:"The Shows Within the Show",
+    q:"In Season 2, Paulie G writes a semi-autobiographical HBO show about his time on Room and Bored. What is it called?",
+    choices:["Seeing Red","Burning Bridges","Mallory","The Writer"],
+    answer:"Seeing Red",
+    explanation:"Seeing Red is Paulie's prestige HBO adaptation — in which he casts himself as the tortured genius and Valerie as the monster who drove him to addiction.",
+    yt:null },
+
+  { season:2, cat:"The Shows Within the Show",
+    q:"What is the name of the Valerie-like character Paulie G writes for Seeing Red?",
+    choices:["Mallory Church","Sandra Pierce","Carol White","Diane Green"],
+    answer:"Mallory Church",
+    explanation:"Mallory Church is Paulie's thinly veiled, deeply unflattering fictional version of Valerie — a neurotic, demanding redhead he claims drove him to heroin.",
+    yt:null },
+
+  { season:2, cat:"The Shows Within the Show",
+    q:"Which real-life celebrity plays the fictionalized version of Paulie G in Seeing Red?",
+    choices:["Seth Rogen","Jonah Hill","James Franco","Paul Rudd"],
+    answer:"Seth Rogen",
+    explanation:"Seth Rogen plays Mitch — a jocular, charming version of Paulie G — and is one of the most genuinely delightful presences in Season 2.",
+    yt:{ label:"Watch: Valerie Visits HBO (S2)", url:"https://www.youtube.com/watch?v=OgMMYXFyv3M" } },
+
+  { season:2, cat:"Valerie's World",
+    q:"At the start of Season 2, Valerie is filming a reality pilot she hopes to pitch to which real TV personality?",
+    choices:["Andy Cohen","Ryan Seacrest","Simon Cowell","Mark Burnett"],
+    answer:"Andy Cohen",
+    explanation:"Nine years after The Comeback, Valerie has her eye on Bravo and is filming a new self-produced reality pilot to pitch to Andy Cohen — until Seeing Red derails everything.",
+    yt:null },
+
+  { season:2, cat:"The Shows Within the Show",
+    q:"What major professional milestone does Valerie achieve at the end of Season 2 for her work on Seeing Red?",
+    choices:["She wins an Emmy","She wins a Golden Globe","She gets a Hollywood Walk of Fame star","She is cast in a film"],
+    answer:"She wins an Emmy",
+    explanation:"Valerie wins the Emmy for playing Mallory Church — and in one of the show's most moving moments, she skips the ceremony to be with Mickey in the hospital.",
+    yt:{ label:"Watch: Valerie at the Emmys", url:"https://www.youtube.com/watch?v=3o_G5LxbRh0" } },
+
+  { season:2, cat:"Valerie's World",
+    q:"Why does Valerie leave the Emmy Awards before accepting her award in the Season 2 finale?",
+    choices:["Mickey is hospitalized","Mark asks her to come home","She has a panic attack","The ceremony runs too long"],
+    answer:"Mickey is hospitalized",
+    explanation:"When Mark texts that Mickey has collapsed, Valerie walks out of the Emmys to be at his bedside — the first time we ever see her put a person above the cameras.",
+    yt:null },
+
+  { season:2, cat:"The Shows Within the Show",
+    q:"In Season 2, what does Paulie G reveal about his behavior throughout all of Season 1?",
+    choices:["He was high on heroin the whole time","He was being secretly fired","He was writing a tell-all book","He was in love with Juna"],
+    answer:"He was high on heroin the whole time",
+    explanation:"Paulie's confession that he was high on heroin during all of Season 1 is the entire premise of Seeing Red — and retroactively reframes every moment of cruelty.",
+    yt:null },
+
+  // ── SEASON 3 ──
+
+  { season:3, cat:"The Shows Within the Show",
+    q:"In Season 3, what is the name of the AI-written sitcom that Valerie is cast as the lead of?",
+    choices:["How's That?","What's the Deal?","That's the Thing!","Can You Believe It?"],
+    answer:"How's That?",
+    explanation:"How's That? is the first sitcom written entirely by AI — and true to form, it resembles Room and Bored, with Valerie once again surrounded by impossibly hot twentysomethings.",
+    yt:null },
+
+  { season:3, cat:"Valerie's World",
+    q:"Season 3 opens during a major Hollywood labor event. What is Valerie attempting to do at the time?",
+    choices:["Star in Chicago on Broadway","Host a talk show","Launch a perfume line","Direct a film"],
+    answer:"Star in Chicago on Broadway",
+    explanation:"During the 2023 writers' and actors' strikes, Valerie is stunt-cast as Roxie Hart in Chicago on Broadway — and quits before previews even begin.",
+    yt:null },
+
+  { season:3, cat:"Valerie's World",
+    q:"What is the name of Valerie's podcast in Season 3, co-hosted with her new hairstylist Tommy?",
+    choices:["Cherish the Time","It's Valerie!","Comeback Chronicles","The Valerie Hour"],
+    answer:"Cherish the Time",
+    explanation:"Cherish the Time is Valerie's podcast. She defends its rough production quality as 'the charm' — 'It's a podcast, they're supposed to be sloppy and unprofessional.'",
+    yt:{ label:"Watch: Valerie Cherish AMA (S3)", url:"https://www.youtube.com/watch?v=CQL-Bk36Opw" } },
+
+  { season:3, cat:"Valerie's World",
+    q:"In Season 3, how is Mickey Deane's absence explained?",
+    choices:["He died of COVID-19","He retired to Florida","He moved to New York","He and Valerie had a falling out"],
+    answer:"He died of COVID-19",
+    explanation:"Mickey passed away from COVID-19 in the first wave of 2020. Valerie keeps his ashes in a sparkly, ornate box she designed herself.",
+    yt:null },
+
+  { season:3, cat:"Valerie's World",
+    q:"Who replaces Mickey as Valerie's hairstylist and new companion in Season 3?",
+    choices:["Tommy Tomlin","Bobby Sharp","Jimmy Dean","Danny Reed"],
+    answer:"Tommy Tomlin",
+    explanation:"Tommy Tomlin, played by three-time Tony Award-winning director Jack O'Brien, is an octogenarian stylist from the I'm It! days. He is decidedly not Mickey.",
+    yt:null },
+
+  // ── ALL SEASONS / REAL WORLD ──
+
+  { season:"1–3", cat:"Creation & Real World",
+    q:"The Comeback was co-created by Lisa Kudrow and which Sex and the City veteran?",
+    choices:["Michael Patrick King","Darren Star","Ryan Murphy","Greg Daniels"],
+    answer:"Michael Patrick King",
+    explanation:"Michael Patrick King, longtime Sex and the City director and executive producer, co-created The Comeback with Kudrow and directed many episodes across all three seasons.",
+    yt:null },
+
+  { season:"1–3", cat:"Creation & Real World",
+    q:"How many years passed between Season 1 (2005) and Season 2 (2014) of The Comeback?",
+    choices:["9 years","5 years","7 years","12 years"],
+    answer:"9 years",
+    explanation:"Season 1 aired in 2005, Season 2 in November 2014 — nine years apart. Season 3 then followed another 11+ years later in March 2026.",
+    yt:null },
+
+  { season:"1–3", cat:"Creation & Real World",
+    q:"The Valerie Cherish character originated from improv work Kudrow did with which Los Angeles comedy group?",
+    choices:["The Groundlings","Upright Citizens Brigade","Second City","ImprovOlympic"],
+    answer:"The Groundlings",
+    explanation:"Kudrow developed Valerie — originally called 'your favourite actress on a talk show' — through improv at The Groundlings before it became The Comeback.",
+    yt:null },
+
+  { season:"1–3", cat:"Valerie's World",
+    q:"How long has Mickey Deane been Valerie's hairstylist by the time Season 1 begins?",
+    choices:["Since the late 1980s","Since the early 1990s","Since the mid-1980s","Since 2000"],
+    answer:"Since the late 1980s",
+    explanation:"Mickey has been Valerie's hairdresser since the late 1980s — back to the I'm It! days — making him her oldest and most unconditionally loyal friend.",
+    yt:null },
+
+  { season:"1–3", cat:"Creation & Real World",
+    q:"The Comeback's documentary-within-a-show format was partly inspired by which other mockumentary series?",
+    choices:["The Office","Parks and Recreation","Best in Show","This Is Spinal Tap"],
+    answer:"The Office",
+    explanation:"Kudrow has cited The Office as a key influence on The Comeback's found-footage format, combined with her fascination with the rise of reality TV and its humiliations.",
+    yt:null },
+
+  { season:"1–3", cat:"Valerie's World",
+    q:"Valerie's publicist and manager, who appears across all three seasons, is played by which actor?",
+    choices:["Dan Bucatinsky","Robert Bagnell","Carlos Jacott","Tim Bagley"],
+    answer:"Dan Bucatinsky",
+    explanation:"Dan Bucatinsky plays Billy, Valerie's publicist, across all three seasons — one of the few people genuinely trying to help her career.",
+    yt:null },
+
+  { season:"1–3", cat:"Valerie's World",
+    q:"What is the name of Valerie's documentary producer who films her across all three seasons of The Comeback?",
+    choices:["Jane Benson","Sara Walsh","Ann Feldman","Kate Morris"],
+    answer:"Jane Benson",
+    explanation:"Jane Benson, played by Laura Silverman, documents Valerie's every humiliation — and across three seasons, evolves from wary observer to something like an ally.",
+    yt:null },
+
+  { season:"1–3", cat:"Creation & Real World",
+    q:"What is the name of the wall in Valerie's home office where she displays her career accolades and memorabilia?",
+    choices:["The It-wall","The Fame wall","The Comeback wall","The Trophy wall"],
+    answer:"The It-wall",
+    explanation:"The It-wall holds Valerie's People's Choice Award, her Jay Leno photo, and other relics from her I'm It! peak — a shrine to the career she refuses to let go.",
+    yt:{ label:"Watch: Well, I Got It! (S1)", url:"https://www.youtube.com/watch?v=m8yyrQUZycM" } }
+
+];
+
+// ── GAME ENGINE ──────────────────────────────
+const LETTERS=['A','B','C','D'];
+let questions=[],current=0,score=0,streak=0,answered=false;
+
+function shuffle(arr){return[...arr].sort(()=>Math.random()-.5);}
+
+function initGame(){
+  questions=shuffle(TRIVIA).slice(0,20);
+  current=0;score=0;streak=0;answered=false;
+  document.getElementById('scoreDisplay').textContent=0;
+  document.getElementById('streakDisplay').textContent=0;
+  document.getElementById('endScreen').classList.remove('visible');
+  document.getElementById('gameCard').style.display='';
+  document.getElementById('progressFill').style.width='0%';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  const q=questions[current],total=questions.length;
+  document.getElementById('questionDisplay').textContent=`${current+1} / ${total}`;
+  document.getElementById('progressFill').style.width=`${(current/total)*100}%`;
+  document.getElementById('seasonBadge').textContent=`Season ${q.season}`;
+  document.getElementById('catBadge').textContent=q.cat;
+  document.getElementById('questionText').textContent=q.q;
+
+  const fb=document.getElementById('feedback');
+  fb.className='feedback';fb.style.display='none';
+  document.getElementById('watchLinkWrap').innerHTML='';
+  document.getElementById('nextBtn').classList.remove('visible');
+
+  const choicesEl=document.getElementById('choices');
+  choicesEl.innerHTML='';
+  shuffle(q.choices).forEach((text,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-letter">${LETTERS[i]}</span>${text}`;
+    btn.dataset.value=text;
+    btn.onclick=()=>handleAnswer(text,q,btn);
+    choicesEl.appendChild(btn);
+  });
+
+  const card=document.getElementById('gameCard');
+  card.style.animation='none';
+  requestAnimationFrame(()=>{card.style.animation='fadeUp .4s ease both';});
+}
+
+function handleAnswer(chosen,q,btn){
+  if(answered)return;
+  answered=true;
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.value===q.answer && b!==btn) b.classList.add('reveal');
+  });
+  const ok=chosen===q.answer;
+  btn.classList.add(ok?'correct':'wrong');
+  if(ok){score++;streak++;spawnStars();}else{streak=0;}
+  document.getElementById('scoreDisplay').textContent=score;
+  document.getElementById('streakDisplay').textContent=streak;
+  showFeedback(ok,q);
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function showFeedback(ok,q){
+  const fb=document.getElementById('feedback');
+  document.getElementById('feedbackHeadline').textContent=ok?'Well, I got it!':"I don't wanna see that!";
+  document.getElementById('feedbackDetail').textContent=q.explanation;
+  fb.className='feedback '+(ok?'correct':'wrong');
+  if(q.yt){
+    document.getElementById('watchLinkWrap').innerHTML=`
+      <a class="watch-link" href="${q.yt.url}" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5V8.5l6.3 3.5-6.3 3.5z"/>
+        </svg>
+        ${q.yt.label}
+      </a>`;
+  }
+  fb.style.display='block';
+}
+
+function nextQuestion(){
+  current++;
+  if(current>=questions.length)showEndScreen();
+  else renderQuestion();
+}
+
+function showEndScreen(){
+  document.getElementById('gameCard').style.display='none';
+  document.getElementById('endScreen').classList.add('visible');
+  const total=questions.length,pct=score/total;
+  document.getElementById('finalNumber').textContent=score;
+  document.getElementById('finalDenom').textContent=`out of ${total} correct`;
+  let opening,verdict;
+  if(pct===1){
+    opening='"You are brilliant. Truly brilliant."';
+    verdict="A PERFECT score. Valerie would be moved — and honestly, so are we. You are the ultimate Comeback devotee.";
+  }else if(pct>=.85){
+    opening='"I mean… that\'s something."';
+    verdict="Exceptional. You know your Room and Bored from your Seeing Red from your How's That?. Valerie approves — mostly.";
+  }else if(pct>=.7){
+    opening='"Okay. I hear that."';
+    verdict="Solid effort. You know your way around Valerie's world, even if a few details slipped past you.";
+  }else if(pct>=.5){
+    opening='"That\'s a note, Jane."';
+    verdict="Some real gaps there. A rewatch is prescribed. Start with Season 1 and pay closer attention this time.";
+  }else{
+    opening='"I don\'t need to see that."';
+    verdict="Darling. Have you actually watched the show? All three seasons are right there on Max. No excuses.";
+  }
+  document.getElementById('finalValerie').textContent=opening;
+  document.getElementById('finalVerdict').textContent=verdict;
+}
+
+function restartGame(){initGame();}
+
+function spawnStars(){
+  const c=document.getElementById('stars'),cols=['#f2c4ce','#c9a84c','#f0d080','#e8839a','#fff'];
+  for(let i=0;i<20;i++){
+    const s=document.createElement('div');
+    s.className='star-particle';
+    s.style.left=Math.random()*100+'vw';
+    s.style.top=Math.random()*60+'vh';
+    s.style.background=cols[Math.floor(Math.random()*cols.length)];
+    s.style.animationDelay=(Math.random()*.4)+'s';
+    const z=(4+Math.random()*6)+'px';
+    s.style.width=s.style.height=z;
+    c.appendChild(s);setTimeout(()=>s.remove(),1400);
+  }
+}
+
+initGame();
+</script>
+</body>
+</html>
